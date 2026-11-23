@@ -55,3 +55,7 @@ modelo_version.txt
 # El numero de version que exporta el servicio del proyecto: se regenera con
 # python -m servicio.exportar_modelo, junto al modelo, que tampoco se sube.
 psets/proyecto/servicio/modelo_version.txt
+
+# El registro de predicciones del servicio del proyecto: crece con cada
+# prediccion y se regenera con python -m monitoreo.simular_produccion.
+psets/proyecto/monitoreo/predicciones.jsonl

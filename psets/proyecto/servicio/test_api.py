@@ -8,7 +8,10 @@ por un canton escrito a mano. Revisan el contrato de la API y las features
 que calcula el servicio, no la calidad del modelo.
 """
 
+import json
+
 import pandas as pd
+import pytest
 from fastapi.testclient import TestClient
 from sklearn.dummy import DummyClassifier
 from sklearn.pipeline import Pipeline
@@ -48,6 +51,15 @@ api.modelo = modelo_de_prueba()
 cliente = TestClient(api.app)
 
 
+@pytest.fixture(autouse=True)
+def registro_temporal(tmp_path):
+    """Cada prueba escribe en su propio registro (tmp_path, una carpeta que
+    pytest crea para ella) y empieza con las metricas en cero: las pruebas no
+    tocan monitoreo/predicciones.jsonl."""
+    api.RUTA_REGISTRO = tmp_path / "predicciones.jsonl"
+    api.metricas = api.Metricas()
+
+
 def test_salud():
     respuesta = cliente.get("/salud")
     assert respuesta.status_code == 200
@@ -57,8 +69,11 @@ def test_salud():
 def test_prediccion_valida():
     respuesta = cliente.post("/predecir", json=DIA)
     assert respuesta.status_code == 200
+    cuerpo = respuesta.json()
+    # El id cambia en cada prediccion: se comprueba que exista, y el resto exacto.
+    assert len(cuerpo.pop("id_prediccion")) == 32
     # 0.25 no alcanza el umbral de 0.66: no hay alerta.
-    assert respuesta.json() == {
+    assert cuerpo == {
         "cod_canton": "0101",
         "fecha_objetivo": "2025-06-04",
         "probabilidad_alta_demanda": 0.25,
@@ -99,3 +114,42 @@ def test_features_del_servicio_calculadas_a_mano():
     assert fila["momento_feriado_t3"] == "feriado"
     assert fila["dia_semana_t3"] == 3
     assert fila["es_fin_de_semana"] == 1
+
+
+def test_cada_prediccion_queda_registrada():
+    respuesta = cliente.post("/predecir", json=DIA).json()
+    with open(api.RUTA_REGISTRO) as archivo:
+        lineas = [json.loads(linea) for linea in archivo]
+    assert len(lineas) == 1
+    registro = lineas[0]
+    assert registro["id_prediccion"] == respuesta["id_prediccion"]
+    assert registro["version_modelo"] == "7"
+    assert registro["probabilidad_alta_demanda"] == 0.25
+    # Lo que hace falta para unirla con la verdad: el canton, el dia objetivo
+    # y el umbral P90 de ese dia de la semana.
+    assert registro["cod_canton"] == "0101"
+    assert registro["fecha_objetivo"] == "2025-06-04"
+    assert registro["umbral_p90"] == 10.0
+    assert registro["entrada"]["emergencias"] == DIA["emergencias"]
+
+
+def test_metricas_separan_errores_de_validacion_y_de_servidor(monkeypatch):
+    cliente.post("/predecir", json=DIA)
+    cliente.post("/predecir", json={**DIA, "emergencias": [1, 2, 3]})
+    cliente.post("/predecir", json={**DIA, "cod_canton": "9999"})
+
+    class ModeloRoto:
+        def predict_proba(self, X):
+            raise RuntimeError("el modelo fallo")
+
+    # Con raise_server_exceptions=False, TestClient devuelve el 500 como lo
+    # veria quien llama, en vez de lanzar el error en la prueba.
+    monkeypatch.setattr(api, "modelo", ModeloRoto())
+    assert TestClient(api.app, raise_server_exceptions=False).post("/predecir", json=DIA).status_code == 500
+
+    resumen = cliente.get("/metricas").json()
+    assert resumen["peticiones"] == 4
+    assert resumen["errores_validacion"] == 1
+    assert resumen["cantones_desconocidos"] == 1
+    assert resumen["errores_servidor"] == 1
+    assert resumen["latencia_p95_ms"] > 0
