@@ -18,6 +18,7 @@ from sklearn.pipeline import Pipeline
 
 from modelado.pipeline_proyecto import construir_preparacion
 from servicio import api
+from servicio.deriva import MonitorDeDeriva
 
 # Domingo 1 de junio de 2025: t+3 es el miercoles 4, feriado. Las emergencias
 # de t-28 a t son 0, 1, ..., 28.
@@ -58,6 +59,19 @@ def registro_temporal(tmp_path):
     tocan monitoreo/predicciones.jsonl."""
     api.RUTA_REGISTRO = tmp_path / "predicciones.jsonl"
     api.metricas = api.Metricas()
+    api.monitor = MonitorDeDeriva(REFERENCIA_DERIVA)
+
+
+# Una referencia de deriva escrita a mano, con una ventana de 4 predicciones:
+# en el entrenamiento, el 90% de los canton-dias tenia nivel_vs_umbral_t3 bajo
+# 1, y la mitad, 10 emergencias o menos.
+REFERENCIA_DERIVA = {
+    "ventana": 4,
+    "features": {
+        "nivel_vs_umbral_t3": {"cortes": [1.0], "proporciones": [0.9, 0.1], "umbral": 0.15},
+        "n_emergencias": {"cortes": [10.0], "proporciones": [0.5, 0.5], "umbral": 0.05},
+    },
+}
 
 
 def test_salud():
@@ -153,3 +167,24 @@ def test_metricas_separan_errores_de_validacion_y_de_servidor(monkeypatch):
     assert resumen["cantones_desconocidos"] == 1
     assert resumen["errores_servidor"] == 1
     assert resumen["latencia_p95_ms"] > 0
+
+
+def test_la_alerta_de_deriva_se_enciende_lejos_de_la_referencia():
+    # DIA tiene nivel_vs_umbral_t3 = 1.35 y 28 emergencias: las cuatro
+    # predicciones caen en la casilla alta de cada feature, que en la
+    # referencia tiene el 10% y el 50%.
+    for _ in range(4):
+        cliente.post("/predecir", json=DIA)
+    estado = cliente.get("/deriva").json()
+    assert estado["predicciones_en_ventana"] == 4
+    assert estado["psi"]["nivel_vs_umbral_t3"] > 0.15
+    assert estado["alerta"] is True
+    assert estado["features_fuera"] == ["nivel_vs_umbral_t3", "n_emergencias"]
+
+
+def test_la_alerta_de_deriva_espera_a_que_la_ventana_se_llene():
+    for _ in range(2):
+        cliente.post("/predecir", json=DIA)
+    estado = cliente.get("/deriva").json()
+    assert estado["predicciones_en_ventana"] == 2
+    assert estado["alerta"] is False

@@ -38,12 +38,14 @@ from modelado.pipeline_proyecto import (
     dia_semana_mas,
     rezagos_y_medias,
 )
+from servicio.deriva import MonitorDeDeriva
 
 CARPETA = Path(__file__).resolve().parent
 RUTA_MODELO = Path(os.environ.get("RUTA_MODELO", CARPETA / "modelo.joblib"))
 RUTA_REFERENCIAS = Path(os.environ.get("RUTA_REFERENCIAS", CARPETA / "referencias.joblib"))
 RUTA_VERSION = Path(os.environ.get("RUTA_VERSION", CARPETA / "modelo_version.txt"))
 RUTA_REGISTRO = Path(os.environ.get("RUTA_REGISTRO", CARPETA.parent / "monitoreo" / "predicciones.jsonl"))
+RUTA_REFERENCIA_DERIVA = CARPETA / "referencia_deriva.json"
 
 # El umbral de la Semana 11, Sesion 2: el que minimiza el costo en la
 # validacion temporal (un dia de alta demanda sin detectar cuesta 5, una falsa
@@ -96,6 +98,12 @@ class Metricas:
 
 
 metricas = Metricas()
+
+# El monitor de deriva: el PSI de nivel_vs_umbral_t3 y de n_emergencias en la
+# ultima semana del lote, contra el entrenamiento (monitoreo/simular_deriva.py).
+monitor = None
+if RUTA_REFERENCIA_DERIVA.exists():
+    monitor = MonitorDeDeriva(json.loads(RUTA_REFERENCIA_DERIVA.read_text()))
 app = FastAPI(title="Alta demanda de emergencias del ECU 911")
 
 
@@ -143,6 +151,13 @@ def ver_metricas():
     return metricas.resumen()
 
 
+@app.get("/deriva")
+def ver_deriva():
+    if monitor is None:
+        raise HTTPException(status_code=503, detail="No hay referencia de deriva: corre python -m monitoreo.simular_deriva")
+    return monitor.estado()
+
+
 def preparar(dia):
     """Arma la historia del canton, de t-28 a t+4 (los dias futuros solo
     traen el calendario), y devuelve las features del dia t, calculadas con
@@ -175,7 +190,10 @@ def preparar(dia):
 def predecir(dia: CantonDia):
     if dia.cod_canton not in referencias["regiones"]:
         raise HTTPException(status_code=404, detail=f"Canton desconocido: {dia.cod_canton}")
-    probabilidad = float(modelo.predict_proba(preparar(dia))[0, 1])
+    features = preparar(dia)
+    probabilidad = float(modelo.predict_proba(features)[0, 1])
+    if monitor is not None:
+        monitor.registrar(features.iloc[0].to_dict())
     respuesta = {
         "id_prediccion": uuid.uuid4().hex,
         "cod_canton": dia.cod_canton,

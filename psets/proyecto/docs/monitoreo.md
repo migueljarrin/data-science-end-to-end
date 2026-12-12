@@ -45,3 +45,41 @@ Dos decisiones salieron de mirar los datos, no de la teoría:
 - **Un cambio en la relación entre las features y la alta demanda** que no mueva la tasa de alertas: el modelo seguiría alertando lo mismo, en los días equivocados. Solo la AP y el ahorro lo muestran, cuando llega la verdad.
 - **Umbrales P90 desactualizados.** El P90 de cada cantón quedó fijo con datos hasta junio de 2025, y el volumen baja año a año: con el tiempo, "alta demanda" significa cada vez menos días. La tasa real de alta demanda por semana, que el reporte ya muestra, es la que lo deja ver.
 - **El registro vive en el disco del contenedor.** Si el contenedor se reconstruye, `monitoreo/predicciones.jsonl` se pierde. En producción tendría que ir a un volumen (`docker run -v`) o a una tabla del warehouse.
+
+## Deriva
+
+El servicio tiene un monitor de deriva de datos (`servicio/deriva.py`, en la ruta `/deriva`): guarda las features de la última semana del lote (7 noches × 224 cantones = 1568 predicciones) y compara su distribución con la del entrenamiento, con el PSI. La referencia, los cortes y los umbrales salen de `python -m monitoreo.simular_deriva` (desde `psets/proyecto/`), que los guarda en `servicio/referencia_deriva.json`.
+
+**Qué features vigila, y por qué esas:**
+
+- `nivel_vs_umbral_t3`, la que más usa el modelo: el nivel reciente de cada cantón frente a su propio umbral, sin importar el tamaño del cantón.
+- `n_emergencias`, el conteo del día: detecta datos que dejan de llegar (un cantón que reporta 0), algo que `nivel_vs_umbral_t3` ve recién días después.
+- No vigila `momento_feriado_t3`: en las semanas reales del periodo de prueba, una semana con feriado se aleja muchísimo de la referencia (PSI de hasta 2.1), y eso es el calendario, no una deriva.
+
+**La simulación** (ventanas de 1568 cantón-días del periodo de prueba, con el modelo de producción; los escenarios simulados son el promedio de 20 ventanas):
+
+| escenario | tipo | PSI `nivel_vs_umbral_t3` | PSI `n_emergencias` | alta demanda real | AP | recall | ahorro |
+|---|---|---|---|---|---|---|---|
+| semanas reales (mediana de 59) | — | 0.044 | 0.005 | 7.5% | 0.223 | 0.105 | 7.0% |
+| semanas reales (máximo de 59) | — | 0.120 | 0.012 | — | — | — | — |
+| ventana al azar, sin cambios | — | 0.033 | 0.007 | 7.8% | 0.242 | 0.158 | 10.2% |
+| alta actividad ×4 | datos | 0.096 | 0.009 | 10.9% | 0.335 | 0.258 | 19.2% |
+| 10% de cantones reportan 0 | datos | 0.033 | 0.106 | 7.8% | 0.244 | 0.151 | 9.9% |
+| 30% de cantones reportan 0 | datos | 0.033 | 0.587 | 7.8% | 0.237 | 0.129 | 8.3% |
+| +10% de registros desde t+3 | conceptual | 0.033 | 0.007 | 15.6% | 0.340 | 0.114 | 9.3% |
+| +20% de registros desde t+3 | conceptual | 0.033 | 0.007 | 21.9% | 0.421 | 0.098 | 8.6% |
+
+La tabla completa, con los umbrales candidatos, queda en `monitoreo/deriva_simulacion.csv`.
+
+**Los umbrales, uno por feature.** `n_emergencias` se mueve diez veces menos que `nivel_vs_umbral_t3` en una semana real (máximo 0.012 frente a 0.120), así que un mismo umbral para las dos dejaría a `n_emergencias` sin ver nada:
+
+- `nivel_vs_umbral_t3`: **0.15**, el menor umbral sin falsas alarmas en las 59 semanas reales (con 0.10 hubo 3 falsas alarmas, el 5%).
+- `n_emergencias`: **0.05**, más de cuatro veces su máximo real: detecta las 20 ventanas con el 10% de los cantones en 0, sin ninguna falsa alarma.
+
+La alerta se enciende cuando la ventana está llena y alguna feature pasa su umbral, y dice cuál. Con la última semana de la producción simulada (del 22 al 28 de agosto de 2026), `/deriva` da 0.019 y 0.005, sin alerta. La misma semana con el 30% de los cantones en 0 da 0.553 en `n_emergencias`, con alerta.
+
+**Lo que la alerta no ve:**
+
+- **La deriva conceptual.** Si el ECU 911 empieza a registrar más emergencias por el mismo hecho (un canal nuevo, otra forma de contar), lo que el modelo ve no cambia y el PSI tampoco, pero los días de alta demanda pasan del 7.8% al 21.9% y el recall baja de 0.158 a 0.098. Ahí la AP engaña: sube (0.42), porque depende de cuántos casos positivos hay. Lo muestran la tasa de alta demanda real y el recall del reporte semanal de `monitoreo/desempeno.py`, cuando llega la verdad.
+- **Las derivas que no empeoran el modelo.** Una semana de alta actividad mueve poco el PSI (0.096) y el modelo ahorra más (19.2% frente a 10.2%): ahí no hay nada que arreglar.
+- **Las features que no vigila**: el resto de los rezagos, la región y el calendario. Un cambio que solo toque esas no enciende la alerta.

@@ -1,0 +1,10 @@
+escenario,psi_nivel_vs_umbral_t3,psi_n_emergencias,tasa_alta_demanda,ap,recall,ahorro
+semanas reales (mediana de 59),0.0439,0.0053,0.0753,0.2226,0.1048,0.0699
+"semanas reales (maximo; el desempeno, el peor)",0.1196,0.0122,0.2041,0.0726,0.0,-0.025
+"ventana al azar, sin cambios",0.0334,0.0074,0.0784,0.2422,0.1581,0.102
+datos: alta actividad x2,0.0408,0.0062,0.0905,0.2785,0.1965,0.1367
+datos: alta actividad x4,0.096,0.0085,0.1091,0.3351,0.2581,0.1922
+datos: 10% de cantones en 0,0.0334,0.1059,0.0784,0.2436,0.1511,0.0989
+datos: 30% de cantones en 0,0.0334,0.5874,0.0784,0.237,0.1294,0.0829
+conceptual: +10% de registros,0.0334,0.0074,0.1558,0.3402,0.1139,0.0925
+conceptual: +20% de registros,0.0334,0.0074,0.2194,0.4205,0.0981,0.0863
