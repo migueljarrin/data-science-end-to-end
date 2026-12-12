@@ -22,17 +22,17 @@ A partir de la lectura previa:
 
 **Según el artículo, ¿qué preguntas responde la exploración de datos antes de entrenar cualquier modelo?**
 
-_(tu respuesta)_
+Básicamente sirve para conocer los datos antes de meterles un modelo: cuántas filas y columnas hay, de qué tipo es cada una, si hay valores faltantes o duplicados, si hay valores raros o imposibles (outliers), cómo se distribuye cada variable y cómo se relacionan con lo que quiero predecir. También para ver si los datos de verdad sirven para la pregunta que quiero responder, o si hay que limpiarlos primero.
 
 **El artículo distingue la exploración de una sola variable de la exploración de la relación entre dos. ¿Qué herramienta propone para cada una?**
 
-_(tu respuesta)_
+Para una sola variable: histogramas y boxplots si es numérica (y un `describe()` para ver media, mínimo, máximo), y gráficos de barras con conteos si es categórica. Para la relación entre dos: diagramas de dispersión (scatter) entre dos numéricas, la matriz de correlación con un mapa de calor, y boxplots de una numérica separada por categoría.
 
 ## Pregunta de apertura
 
 Entrenas un modelo que predice la tarifa de un viaje en taxi. Sin que lo sepas, 15 de los 3000 viajes tienen una tarifa de 999.99 por un error de captura. ¿Qué le pasa al modelo? ¿Lo notarías mirando solo su resultado final?
 
-_(tu respuesta)_
+El modelo se "jala" hacia esos valores: 999.99 es muchísimo más que una tarifa normal, así que con solo 15 viajes la regresión ya se mueve, y las predicciones y el error (sobre todo el RMSE) salen peores. Mirando solo el resultado final no lo notaría: vería un error un poco más alto y pensaría que el modelo es malo, sin saber por qué. Lo notaría explorando antes: con un `describe()` el máximo de 999.99 salta enseguida, o en un histograma o boxplot.
 
 ## Ejercicio 1: resumen, distribución y atípicos
 
@@ -130,4 +130,4 @@ _(tu respuesta)_
 
 La tarifa fija de JFK y la hora del día no existen como columnas del dataset de taxis. ¿Cómo le darías esa información a un modelo?
 
-_(tu respuesta)_
+Creándolas a partir de las columnas que sí hay. Para JFK, una columna `es_tarifa_fija` que vale 1 si el origen o el destino es JFK (porque ahí se cobra tarifa fija). Para la hora, la saco de la fecha y hora de recogida, y la puedo pasar como `es_hora_pico` o con seno y coseno, para que el modelo entienda que las 23:00 y la 01:00 están cerca.

@@ -16,11 +16,11 @@ A partir de la lectura previa:
 
 **Según el artículo, ¿qué es la paradoja de la exactitud (accuracy paradox)? ¿Qué métricas recomienda en su lugar?**
 
-_(tu respuesta)_
+Es cuando un modelo tiene una exactitud altísima pero no sirve para nada. Pasa cuando las clases están desbalanceadas: si solo el 1% de los pagos son fraude, un modelo que dice "no es fraude" a todo tiene 99% de exactitud y no detecta ni un fraude. En su lugar recomienda mirar la precisión, el recall, el F1 y la matriz de confusión, o métricas como el área bajo la curva de precisión y recall, que sí se fijan en la clase que importa.
 
 **El artículo cita la ley de Goodhart: "cuando una medida se convierte en objetivo, deja de ser una buena medida". ¿Qué ejemplo da, y qué tiene que ver con elegir un modelo por una sola métrica?**
 
-_(tu respuesta)_
+La idea es que cuando un número se vuelve la meta, la gente (o el modelo) aprende a subir ese número sin mejorar lo que de verdad importa. Un ejemplo típico: si a un call center lo evalúan por llamadas cortas, los agentes cuelgan rápido aunque no resuelvan el problema. Con los modelos pasa igual: si elijo solo por una métrica, por ejemplo la exactitud, puedo quedarme con el modelo que la sube "haciendo trampa" (diciendo siempre "no fraude") y no con el que sirve. Por eso conviene mirar varias métricas y el costo real de los errores.
 
 ## Pregunta de apertura
 

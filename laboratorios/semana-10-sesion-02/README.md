@@ -20,17 +20,17 @@ A partir de la lectura previa:
 
 **Según el artículo, ¿para qué tipo de datos y de problema conviene el aprendizaje automático clásico, y para cuál un LLM?**
 
-_(tu respuesta)_
+El ML clásico conviene con datos estructurados, en tablas, incluso si no son tantos datos, y para problemas de clasificación, regresión o pronóstico: detectar fraude, predecir qué clientes se van, anticipar la demanda o mantenimiento con datos de sensores. El LLM conviene cuando el problema es de lenguaje: chatbots, resumir textos, analizar documentos, atención al cliente. El artículo también dice que el clásico gana cuando hay pocas etiquetas, cuando la velocidad importa o cuando hay que poder explicar la predicción.
 
 **El artículo compara las dos opciones en datos, costo y explicabilidad. ¿Cuál de esas tres diferencias pesa más para tu proyecto?**
 
-_(tu respuesta)_
+Los datos. Mi proyecto del ECU 911 es una tabla de conteos de emergencias por cantón y día, que es justo lo que el ML clásico maneja bien, y un LLM está pensado para texto (y necesita cantidades enormes de datos). Después pesaría la explicabilidad: quien planifica los turnos tiene que entender por qué se alertó a un cantón, y un LLM es una caja negra. El costo también cuenta, porque se predicen 224 cantones cada noche.
 
 ## Pregunta de apertura
 
 Para estimar la tarifa de un viaje, podrías entrenar un ensamblaje, entrenar una red neuronal o escribirle a un LLM los datos del viaje y pedirle un número. ¿Qué tendrías que medir de cada opción, además del error, para decidir cuál usar en la app de taxis?
 
-_(tu respuesta)_
+Cuánto tarda cada predicción, cuánto cuesta (el LLM cobra por consulta; el ensamblaje y la red son casi gratis una vez entrenados), cuánto cuesta y tarda entrenarlos, si puedo explicar el número que dan, y si son consistentes: el LLM puede darme tarifas distintas para el mismo viaje o inventarse un número. También cuánto trabajo es mantener cada uno.
 
 ## Ejercicio 1: una red neuronal frente al ensamblaje
 
@@ -141,4 +141,4 @@ Script: [`proyecto/comparar_proyecto.py`](./proyecto/comparar_proyecto.py), con 
 
 Dos compañeros reportan errores distintos para "el mismo" gradient boosting sobre los mismos datos de taxis. ¿Qué tendrías que saber de cada corrida para descubrir por qué no coinciden?
 
-_(tu respuesta)_
+Con qué datos exactos entrenó cada uno (qué versión del archivo y qué división de entrenamiento y prueba, con qué `random_state`), qué hiperparámetros usó, qué semilla, qué features y qué preparación hizo, qué versión del código (el commit) y qué versiones de las librerías. Si cualquiera de esas cosas es distinta, el error puede cambiar.

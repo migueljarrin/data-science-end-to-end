@@ -24,11 +24,11 @@ A partir de la lectura previa:
 
 **Según el artículo, ¿qué distingue un sistema de predicción batch de uno online? Da un ejemplo de cada uno.**
 
-_(tu respuesta)_
+En batch las predicciones se hacen por lotes cada cierto tiempo (por ejemplo, cada noche) para muchos casos a la vez, y se guardan para usarlas después. Ejemplo: las recomendaciones de películas que se calculan de noche, o mi proyecto, que predice los 224 cantones cada noche. En online se predice en el momento en que llega la petición, uno por uno, y la respuesta tiene que ser rápida. Ejemplo: detectar fraude cuando pagas con tarjeta, o el precio de un viaje en una app de taxis.
 
 **¿Qué limitación tiene el sistema batch que el online resuelve, y qué cuesta resolverla?**
 
-_(tu respuesta)_
+Las predicciones batch se quedan viejas: se calcularon con los datos de ayer, y no sirven para algo nuevo, como un usuario recién registrado o un pago que está pasando ahora. Además se predice para todos aunque muchos no se usen. El online lo resuelve porque usa los datos del momento, pero cuesta más: un servidor prendido todo el tiempo, respuestas en milisegundos, calcular las features al instante (no se pueden preparar con calma) y más cosas que pueden fallar y que hay que vigilar.
 
 ## Pregunta de apertura
 

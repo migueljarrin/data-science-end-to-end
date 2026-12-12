@@ -18,17 +18,17 @@ A partir de la lectura previa:
 
 **Según el artículo, ¿qué es un ensamblaje, y en qué se diferencian bagging y boosting en la forma de combinar sus modelos?**
 
-_(tu respuesta)_
+Un ensamblaje es juntar varios modelos para que predigan juntos, en vez de confiar en uno solo. En bagging se entrenan muchos modelos en paralelo, cada uno con una muestra distinta de los datos, y al final se promedian (o votan), como en el bosque aleatorio. En boosting se entrenan uno detrás de otro: cada modelo nuevo se enfoca en corregir los errores del anterior, y al final se suman, como en gradient boosting.
 
 **¿Por qué un promedio de muchos árboles puede equivocarse menos que el mejor de esos árboles por separado?**
 
-_(tu respuesta)_
+Porque cada árbol se equivoca distinto: uno se pasa por arriba, otro por abajo, y al promediar esos errores se cancelan bastante. Un solo árbol es muy inestable (cambia mucho con los datos que le tocaron), y el promedio es más estable. Funciona mientras los árboles no se equivoquen todos igual; por eso el bosque le da a cada uno datos y columnas distintas.
 
 ## Pregunta de apertura
 
 Ya tienes los datos listos para entrenar. Si entrenas dos modelos sobre el mismo conjunto y uno da un error mucho menor en entrenamiento que en prueba, ¿qué le está pasando?
 
-_(tu respuesta)_
+Se está sobreajustando: memorizó el entrenamiento en vez de aprender el patrón. Lo vimos con el árbol sin límite: 0.003 de error en entrenamiento y 1.70 en prueba.
 
 ## Ejercicio 1: línea base, un árbol y un bosque
 
@@ -36,15 +36,15 @@ Notebook: [`starter/ejercicio1_linea_base_y_ensamblaje.ipynb`](./starter/ejercic
 
 **Respuesta 1 (TODO 1):** la línea base predice siempre la mediana de la tarifa. ¿Cuánto esperas que se equivoque en promedio? ¿Para qué sirve un modelo que no usa ninguna columna?
 
-_(tu respuesta)_
+Esperaba que se equivocara bastante, porque le da a todos la misma tarifa sin importar la distancia. Salió un error de unos 12.5 USD en prueba (13.2 en entrenamiento), muchísimo. Sirve como piso: es lo mínimo que cualquier modelo tiene que superar. Si un modelo con columnas no le gana a "predecir siempre la mediana", no está aprendiendo nada útil.
 
 **Respuesta 2 (TODO 2):** un árbol sin límite puede seguir partiendo los datos hasta dejar un viaje por hoja. ¿Qué error esperas en entrenamiento, y qué esperas en prueba?
 
-_(tu respuesta)_
+En entrenamiento, casi 0, porque con un viaje por hoja se lo aprende de memoria. Así fue: 0.003. En prueba, bastante peor, porque memorizó también el ruido. Dio 1.70: la brecha más grande de todos los modelos.
 
 **Respuesta 3 (TODO 3 y 4):** ¿qué esperas que pase con la brecha entre entrenamiento y prueba al limitar la profundidad? ¿Y con 200 árboles promediados?
 
-_(tu respuesta)_
+Que la brecha se achique en los dos casos. Con `max_depth=8` la brecha bajó a 0.26 (1.01 en entrenamiento y 1.27 en prueba): el árbol ya no puede memorizar. Con el bosque de 200 árboles, la prueba bajó a 1.30 y la brecha a 0.83: mucho mejor que el árbol sin límite, aunque cada árbol del bosque sigue memorizando bastante su parte. En este caso el árbol limitado le ganó por poquito al bosque en prueba, y además fue mucho más rápido (0.01 segundos frente a 1.2).
 
 **Lo que confirmó la tabla, TODO por TODO:**
 
@@ -147,4 +147,4 @@ El bosque regularizado saca un AP de 0.2313 en prueba, frente a 0.1163 de la reg
 
 Para estimar la tarifa de un viaje, podrías entrenar un ensamblaje, entrenar una red neuronal o escribirle a un LLM los datos del viaje y pedirle un número. ¿Qué tendrías que medir de cada opción, además del error, para decidir cuál usar en la app de taxis?
 
-_(tu respuesta)_
+Lo que cuesta y lo que tarda cada predicción (un LLM cobra por cada consulta y tarda más; un árbol es casi gratis e instantáneo), cuánto tarda en entrenarse, si puedo explicar por qué dio ese número (importante si un pasajero reclama), si da siempre la misma respuesta para el mismo viaje (un LLM puede dar números distintos o inventar), y cuánto trabajo es mantenerlo cuando cambian las tarifas.

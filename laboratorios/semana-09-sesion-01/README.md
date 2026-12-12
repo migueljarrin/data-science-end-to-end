@@ -24,11 +24,11 @@ A partir de la lectura previa:
 
 **Según el artículo, ¿qué diferencia a una feature que tiene sentido de negocio de una que solo mejora una métrica?**
 
-_(tu respuesta)_
+La que tiene sentido de negocio la puedes explicar: sabes por qué ayuda a predecir, porque refleja algo que pasa de verdad (por ejemplo, que en hora pico el taxi se demora más). La que solo mejora la métrica puede ser casualidad o hasta una fuga, nadie sabe explicar por qué funciona y es probable que deje de funcionar cuando cambian los datos. Además, la primera la puede entender y defender alguien del negocio, la segunda no.
 
 **Elige uno de los ejemplos del artículo: ¿qué conocimiento del negocio traduce a una columna, y cómo?**
 
-_(tu respuesta)_
+El que más me quedó es el de qué tan reciente es un cliente: alguien que no compra hace mucho tiempo tiene más probabilidad de irse. Eso pasa a ser una columna como "días desde la última compra", que es simplemente la fecha de hoy menos la fecha de su última compra. Es lo mismo que hicimos con los taxis con `es_tarifa_fija`: el que sabe del negocio sabe que JFK tiene tarifa fija, y eso se vuelve una columna de 0 y 1.
 
 ## Pregunta de apertura
 

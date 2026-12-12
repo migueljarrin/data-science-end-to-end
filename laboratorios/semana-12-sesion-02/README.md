@@ -16,11 +16,11 @@ A partir de la lectura previa:
 
 **Según el artículo, ¿qué pasos separan un modelo entrenado en un notebook de un modelo que otra aplicación puede usar?**
 
-_(tu respuesta)_
+Primero, guardar el modelo entrenado en un archivo (con pickle o joblib) para no tener que reentrenarlo. Después, envolverlo en una API (con Flask o FastAPI) con un endpoint que recibe los datos y devuelve la predicción. Luego, meter todo en un contenedor de Docker con sus librerías. Y por último, subirlo a un servidor o a la nube para que otras aplicaciones lo llamen por internet.
 
 **¿Para qué usa el artículo un contenedor, si el servicio ya corre en la máquina de quien lo escribió?**
 
-_(tu respuesta)_
+Para evitar el famoso "en mi máquina sí funciona". El contenedor lleva todo lo que el servicio necesita (la versión de Python, las librerías con sus versiones exactas y el modelo), así que corre igual en cualquier servidor, no solo en la compu de quien lo hizo. También así es más fácil desplegarlo en la nube o levantar varias copias.
 
 ## Pregunta de apertura
 

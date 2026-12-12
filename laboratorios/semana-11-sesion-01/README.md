@@ -30,17 +30,17 @@ A partir de la lectura previa:
 
 **Según el artículo, ¿qué tres cosas hay que versionar en un proyecto de machine learning, y con qué herramienta versiona el autor cada una?**
 
-_(tu respuesta)_
+El código, los datos y el modelo. El código con Git, como siempre. Los datos con DVC, que guarda los archivos grandes aparte y deja en Git solo un archivito que apunta a la versión. Y el modelo también con DVC, o con un registro de modelos tipo MLflow, para saber qué modelo salió de qué código y qué datos.
 
 **¿Por qué no alcanza con Git para versionar los datos?**
 
-_(tu respuesta)_
+Porque Git está hecho para archivos de texto pequeños, como el código. Con datasets grandes el repositorio se vuelve pesadísimo (guarda una copia completa de cada versión), GitHub ni siquiera acepta archivos de más de 100 MB, y comparar dos versiones de un CSV gigante no sirve de mucho. Por eso los datos van en otro almacenamiento, y en Git solo queda la referencia.
 
 ## Pregunta de apertura
 
 Dos compañeros reportan errores distintos para "el mismo" gradient boosting sobre los mismos datos de taxis. ¿Qué tendrías que saber de cada corrida para descubrir por qué no coinciden?
 
-_(tu respuesta)_
+Qué datos usó cada uno y cómo los dividió (la semilla o `random_state`), los hiperparámetros del modelo, qué features y qué preparación, la versión del código y la de las librerías. Justo lo que guarda MLflow en cada corrida: con eso comparas las dos y ves qué cambió.
 
 ## Ejercicio 1: registrar cada corrida con MLflow
 
@@ -152,4 +152,4 @@ Necesita cuatro cosas: el mismo CSV, el mismo código, el mismo ambiente y las m
 
 Hoy elegiste el modelo con menor error sobre los 595 viajes de prueba. ¿Cuánto cambiaría ese error si la división hubiera sido otra? ¿Lo viste en algún lado del registro?
 
-_(tu respuesta)_
+Puede cambiar bastante: con otra división, los 595 viajes de prueba son otros, y el error puede subir o bajar varios centavos solo por suerte. Incluso podría cambiar cuál modelo gana si estaban cerca. En el registro no lo vi: MLflow guarda un solo número por corrida, con una sola división. Para verlo habría que usar validación cruzada (varias divisiones) y ver cuánto varía el error entre ellas.

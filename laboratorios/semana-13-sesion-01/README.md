@@ -16,11 +16,11 @@ A partir de la lectura previa:
 
 **Según el artículo, ¿qué es la gobernanza de modelos, y qué componentes la forman?**
 
-_(tu respuesta)_
+Es todo el proceso con el que una organización pone reglas y controles sobre cómo se usan sus modelos, para que funcionen como se espera, cumplan las normas y sigan dando resultados confiables con el tiempo. Nació en los bancos y ahora se usa también con modelos de IA. Sus componentes son: desarrollo y documentación del modelo (objetivos, datos, supuestos); un inventario central de modelos; validación y pruebas con datos históricos (incluido revisar sesgos, robustez y sobreajuste); despliegue y monitoreo (por ejemplo, ver si los datos cambian); y roles claros de quién hace qué (científicos de datos, gente de riesgo, negocio, cumplimiento y auditores).
 
 **El artículo pide un inventario central de modelos. ¿Qué datos tendría que tener ese inventario sobre cada modelo, y para qué los necesita alguien que no lo entrenó?**
 
-_(tu respuesta)_
+Según el artículo: para qué sirve el modelo, quién es su dueño, qué metodología usa y en qué etapa está (desarrollo, producción, retirado). Yo le agregaría la versión, con qué datos se entrenó, sus métricas y sus limitaciones. Alguien que no lo entrenó lo necesita para saber si puede confiar en él y para qué no usarlo, a quién preguntarle si algo falla, si sigue vigente, y para auditar los riesgos sin tener que ir a buscar a la persona que lo hizo.
 
 ## Pregunta de apertura
 

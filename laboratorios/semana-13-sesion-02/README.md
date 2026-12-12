@@ -16,11 +16,11 @@ A partir de la lectura previa:
 
 **Según el artículo, ¿por qué no alcanza con vigilar la salud y el volumen de peticiones del servicio? ¿Qué hay que medir además?**
 
-_(tu respuesta)_
+Porque el servicio puede estar "sano" (responde rápido, sin errores) y aun así el modelo puede estar prediciendo mal: técnicamente todo funciona, pero las predicciones empeoran. Además hay que medir el desempeño del modelo cuando llega la verdad (precisión, recall o RMSE), indicadores de negocio relacionados (ventas, clics), si cambian los datos de entrada o las predicciones (drift), y la salud del pipeline de datos, por ejemplo si de repente hay menos predicciones exitosas.
 
 **El artículo dice que la verdad (ground truth) a veces llega con demora, o no llega. ¿Qué propone medir mientras tanto?**
 
-_(tu respuesta)_
+Usar el drift como señal de alerta mientras no hay verdad: el drift de las predicciones (si cambia cómo se distribuyen las salidas del modelo), el drift de los datos de entrada (si lo que llega ya no se parece a lo del entrenamiento, que puede avisar de un cambio de concepto) y el drift por cada feature. No dicen si el modelo está mal, pero sí que algo cambió y que hay que revisar.
 
 ## Pregunta de apertura
 
