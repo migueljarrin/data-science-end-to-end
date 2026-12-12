@@ -33,7 +33,9 @@ def mejor_umbral(y, probabilidad):
     """El umbral de UMBRALES con el menor costo, y ese costo."""
     # TODO 3: calcula el costo de cada umbral de UMBRALES con la funcion costo
     # de hotel.py y devuelve el umbral mas barato junto con su costo.
-    return 0.5, costo(y, probabilidad, 0.5)
+    costos = {umbral: costo(y, probabilidad, umbral) for umbral in UMBRALES}
+    mas_barato = min(costos, key=costos.get)
+    return mas_barato, costos[mas_barato]
 
 
 if __name__ == "__main__":
@@ -66,6 +68,8 @@ if __name__ == "__main__":
         })
         # TODO 4: registra en la corrida las metricas y el pipeline entrenado,
         # como artefacto "modelo".
+        mlflow.log_metrics(metricas)
+        mlflow.sklearn.log_model(modelo, "modelo")
         mlflow.end_run()
 
         print(f"{nombre:>11}: umbral {umbral}, costo {costo_validacion} euros, "

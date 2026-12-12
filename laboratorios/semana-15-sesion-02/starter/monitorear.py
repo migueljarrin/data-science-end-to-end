@@ -38,7 +38,9 @@ def psi(referencia, actual):
     """El PSI entre dos listas de proporciones, con MINIMO en las casillas
     vacias."""
     # TODO 11: la misma funcion de la Semana 14, Sesion 1.
-    return 0.0
+    referencia = np.maximum(np.asarray(referencia, dtype=float), MINIMO)
+    actual = np.maximum(np.asarray(actual, dtype=float), MINIMO)
+    return float(np.sum((actual - referencia) * np.log(actual / referencia)))
 
 
 def resumen_mensual(puntuadas, umbral, cortes, referencia):
@@ -68,7 +70,9 @@ def con_decision(resumen, recall_validacion):
     resumen = resumen.copy()
     # Dos condiciones booleanas y dos np.where anidados, en orden de
     # prioridad, como en la Semana 15, Sesion 1.
-    resumen["decision"] = "mantener"
+    retirar = resumen["costo_modelo"] >= resumen["costo_sin_modelo"]
+    ajustar = (resumen["psi_lead_time"] > UMBRAL_PSI) | (resumen["recall"] < CAIDA_RECALL * recall_validacion)
+    resumen["decision"] = np.where(retirar, "retirar", np.where(ajustar, "ajustar", "mantener"))
     return resumen
 
 
@@ -84,8 +88,12 @@ def reubicados_por_grupo(puntuadas):
     # Agrupa por mes y grupo, con unstack() deja un grupo por columna, y
     # nombra las columnas como dice el docstring (tabla.columns se puede
     # reemplazar por una lista). Despues, la columna revisar.
-    tabla = pd.DataFrame({"mes": sorted(llegaron["mes"].unique())})
-    return tabla
+    tabla = llegaron.groupby(["mes", "grupo"])["sobrevender"].agg(["size", "mean"]).unstack()
+    tabla.columns = ["reservas_Portugal", "reservas_resto", "tasa_Portugal", "tasa_resto"]
+    tabla[["tasa_Portugal", "tasa_resto"]] = tabla[["tasa_Portugal", "tasa_resto"]].round(3)
+    suficientes = (tabla["reservas_Portugal"] >= MINIMO_GRUPO) & (tabla["reservas_resto"] >= MINIMO_GRUPO)
+    tabla["revisar"] = suficientes & (tabla["tasa_Portugal"] > VECES_GRUPO * tabla["tasa_resto"])
+    return tabla.reset_index()
 
 
 if __name__ == "__main__":

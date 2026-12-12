@@ -71,3 +71,5 @@ def test_sobrevender_sigue_al_umbral():
     # umbral 0.3 se sobrevenden las tres reservas, y con umbral 0.4 ninguna.
     bajo = puntuar(modelo_de_prueba(), reservas_de_prueba(), 0.3, "3")
     alto = puntuar(modelo_de_prueba(), reservas_de_prueba(), 0.4, "3")
+    assert bajo["sobrevender"].all()
+    assert not alto["sobrevender"].any()

@@ -30,7 +30,10 @@ def reservas_de_la_semana(lunes):
     con = duckdb.connect(RUTA_DB)
     # TODO 8: la consulta. Las fechas en texto 'AAAA-MM-DD' se comparan
     # directo con arrival_date.
-    reservas = con.execute("SELECT * FROM reservas_modelo LIMIT 0").df()
+    reservas = con.execute(
+        "SELECT * FROM reservas_modelo WHERE arrival_date BETWEEN CAST(? AS DATE) AND CAST(? AS DATE) ORDER BY arrival_date, id_reserva",
+        [lunes, domingo],
+    ).df()
     con.close()
     return reservas
 
@@ -40,7 +43,16 @@ def puntuar(modelo, reservas, umbral, version):
     probabilidad (redondeada a 3 decimales), sobrevender (True si la
     probabilidad es mayor o igual que el umbral) y version_modelo."""
     # TODO 9: arma la tabla con las cinco columnas del docstring.
-    return pd.DataFrame({"id_reserva": reservas["id_reserva"], "sobrevender": False})
+    # sobrevender sale de la probabilidad redondeada, la misma que queda en la
+    # tabla: asi quien la lea llega a la misma decision con el umbral.
+    probabilidad = modelo.predict_proba(X(reservas))[:, 1].round(3)
+    return pd.DataFrame({
+        "id_reserva": reservas["id_reserva"].to_numpy(),
+        "arrival_date": reservas["arrival_date"].to_numpy(),
+        "probabilidad": probabilidad,
+        "sobrevender": probabilidad >= umbral,
+        "version_modelo": version,
+    })
 
 
 if __name__ == "__main__":

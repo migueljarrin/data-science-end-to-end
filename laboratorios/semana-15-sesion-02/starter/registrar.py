@@ -25,6 +25,7 @@ corridas = corridas[corridas["params.ejecucion"] == ultima]
 
 # TODO 6: ordena las corridas de la ultima ejecucion de menor a mayor
 # metrics.costo_validacion. La primera es la ganadora.
+corridas = corridas.sort_values("metrics.costo_validacion")
 ganadora = corridas.iloc[0]
 
 print(f"Ejecucion {ultima}:")
@@ -35,6 +36,7 @@ version = mlflow.register_model(f"runs:/{ganadora['run_id']}/modelo", NOMBRE)
 cliente.set_model_version_tag(NOMBRE, version.version, "umbral", ganadora["params.umbral"])
 
 # TODO 7: pon el alias ALIAS en la version nueva.
+cliente.set_registered_model_alias(NOMBRE, ALIAS, version.version)
 
 print(f"Version {version.version} de {NOMBRE}: {ganadora['tags.mlflow.runName']}, umbral {ganadora['params.umbral']}")
 print(f"Alias de {NOMBRE}: {cliente.get_registered_model(NOMBRE).aliases}")

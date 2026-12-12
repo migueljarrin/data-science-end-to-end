@@ -26,8 +26,10 @@ NUMERICAS = [
 # cancelo o el huesped ya se fue. Quitala.
 CATEGORICAS = [
     "hotel", "meal", "country", "market_segment", "distribution_channel",
-    "reserved_room_type", "deposit_type", "customer_type", "agent", "reservation_status",
+    "reserved_room_type", "deposit_type", "customer_type", "agent",
 ]
+# Fuera: reservation_status (Canceled, No-Show o Check-Out) es la respuesta
+# misma, y se conoce cuando el huesped cancela o cuando ya se fue.
 
 # La accion: el hotel sobrevende la habitacion de cada reserva que el modelo
 # marca como probable cancelacion.
